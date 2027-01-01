@@ -28,6 +28,7 @@ export default function LoginPage() {
   const navigate = useNavigate();
 
   const [needsSetup, setNeedsSetup] = useState(false);
+  const [showSetup, setShowSetup] = useState(false);
   const [checking, setChecking] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -54,7 +55,7 @@ export default function LoginPage() {
     setError('');
     setSubmitting(true);
     try {
-      if (needsSetup) {
+      if (showSetup && needsSetup) {
         await setupAdmin({
           full_name: form.full_name,
           username: form.username,
@@ -152,17 +153,17 @@ export default function LoginPage() {
 
         <div className="w-full max-w-md mx-auto my-auto py-8">
           <div className="mb-8">
-            {needsSetup && (
+            {showSetup && needsSetup && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/20 text-xs font-semibold mb-3">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 First-time Setup
               </span>
             )}
             <h2 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              {needsSetup ? t.auth.setupTitle : t.auth.welcomeBack}
+              {showSetup && needsSetup ? t.auth.setupTitle : t.auth.welcomeBack}
             </h2>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-2">
-              {needsSetup ? t.auth.setupSub : t.auth.signInSub}
+              {showSetup && needsSetup ? t.auth.setupSub : t.auth.signInSub}
             </p>
           </div>
 
@@ -176,7 +177,7 @@ export default function LoginPage() {
             <div className="py-12 text-center text-sm text-slate-500">{t.common.loading}</div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              {needsSetup ? (
+              {showSetup && needsSetup ? (
                 <>
                   <div>
                     <label className="label">{t.auth.fullName}</label>
@@ -254,7 +255,7 @@ export default function LoginPage() {
                     type="password"
                     className="input pl-10"
                     required
-                    minLength={needsSetup ? 6 : 1}
+                    minLength={showSetup && needsSetup ? 6 : 1}
                     placeholder="••••••••"
                     value={form.password}
                     onChange={(e) => setForm({ ...form, password: e.target.value })}
@@ -263,16 +264,30 @@ export default function LoginPage() {
               </div>
 
               <button type="submit" disabled={submitting} className="btn-primary w-full !py-3 mt-2">
-                <span>{submitting ? t.common.loading : needsSetup ? t.auth.createAdmin : t.auth.signIn}</span>
+                <span>{submitting ? t.common.loading : showSetup && needsSetup ? t.auth.createAdmin : t.auth.signIn}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>
           )}
         </div>
-        <div className="text-center text-xs text-slate-400 mb-2 font-bold">
-          <NavLink to="/register" className="ml-2 hover:text-amber-500">
+        <div className="text-center text-xs text-slate-400 mb-2 font-bold space-x-3">
+          <NavLink to="/register" className="hover:text-amber-500">
             {lang === 'km' ? 'បង្កើតគណនី' : 'Create Account'}
           </NavLink>
+          {needsSetup && (
+            <button
+              type="button"
+              onClick={() => {
+                setError('');
+                setShowSetup((v) => !v);
+              }}
+              className="hover:text-amber-500"
+            >
+              {showSetup
+                ? lang === 'km' ? '← ត្រឡប់ទៅ Login' : '← Back to Login'
+                : lang === 'km' ? 'បង្កើត Admin ដំបូង' : 'Setup First Admin'}
+            </button>
+          )}
         </div>
         <div className="text-center text-xs text-slate-400">
           {lang === 'km' ? 'សុវត្ថិភាពខ្ពស់ • JWT & bcrypt' : 'Secured with JWT & bcrypt'}
