@@ -1,0 +1,1475 @@
+<!doctype html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Angkor Grand — Hotel Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --sidebar: #0b1120;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #d97706;
+      --accent-2: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.12);
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --sky: #0ea5e9;
+      --indigo: #6366f1;
+      --violet: #8b5cf6;
+      --shadow: 0 1px 3px rgba(15,23,42,.04), 0 10px 28px -10px rgba(15,23,42,.08);
+      --radius: 18px;
+    }
+    html.dark {
+      --bg: #080d19;
+      --surface: #0f172a;
+      --surface-2: #162033;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --shadow: 0 4px 24px -6px rgba(0,0,0,.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Khmer', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; color: inherit; }
+
+    /* Layout */
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 260px; flex-shrink: 0; background: var(--sidebar); color: #cbd5e1;
+      display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; z-index: 40;
+      transition: transform .25s ease;
+    }
+    .sidebar-brand {
+      padding: 20px; display: flex; align-items: center; gap: 12px;
+      border-bottom: 1px solid rgba(148,163,184,.12);
+    }
+    .brand-logo {
+      width: 42px; height: 42px; border-radius: 14px;
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; color: #fff; box-shadow: 0 8px 20px -4px rgba(245,158,11,.45);
+    }
+    .brand-text h1 { font-size: 16px; font-weight: 800; color: #fff; line-height: 1.2; }
+    .brand-text p { font-size: 11px; color: #fbbf24; font-weight: 500; }
+    .sidebar-nav { flex: 1; padding: 14px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+      border-radius: 12px; font-size: 13.5px; font-weight: 500; color: #94a3b8;
+      transition: all .18s; text-align: left; border: 1px solid transparent;
+    }
+    .nav-btn:hover { color: #fff; background: rgba(148,163,184,.1); }
+    .nav-btn.active {
+      color: #fcd34d; background: linear-gradient(90deg, rgba(245,158,11,.2), rgba(245,158,11,.05));
+      border-color: rgba(245,158,11,.28); font-weight: 600;
+    }
+    .nav-ico { width: 20px; text-align: center; font-size: 16px; }
+    .sidebar-footer { padding: 12px; border-top: 1px solid rgba(148,163,184,.12); display: flex; flex-direction: column; gap: 8px; }
+    .user-pill {
+      display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px;
+      background: rgba(30,41,59,.8); border: 1px solid rgba(148,163,184,.12); width: 100%; text-align: left;
+    }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px;
+    }
+    .logout-btn {
+      padding: 8px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+      color: #fda4af; background: rgba(244,63,94,.12); border: 1px solid rgba(244,63,94,.22);
+      transition: background .15s;
+    }
+    .logout-btn:hover { background: rgba(244,63,94,.22); }
+
+    .main-col { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      height: 64px; position: sticky; top: 0; z-index: 30; padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: color-mix(in srgb, var(--surface) 84%, transparent);
+      backdrop-filter: blur(16px); border-bottom: 1px solid var(--border);
+    }
+    .topbar-left, .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .content { padding: 26px; max-width: 1520px; width: 100%; margin: 0 auto; }
+
+    /* Cards & UI */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 16px; border-radius: 12px; font-size: 13.5px; font-weight: 600;
+      transition: all .18s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff;
+      box-shadow: 0 6px 18px -4px rgba(217,119,6,.4);
+    }
+    .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    .btn-secondary {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: var(--border); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+    .btn-emerald { background: rgba(16,185,129,.12); color: #059669; border: 1px solid rgba(16,185,129,.25); }
+    html.dark .btn-emerald { color: #6ee7b7; }
+    .btn-sky { background: rgba(14,165,233,.12); color: #0284c7; border: 1px solid rgba(14,165,233,.25); }
+    html.dark .btn-sky { color: #7dd3fc; }
+    .btn-rose { background: rgba(244,63,94,.1); color: #e11d48; border: 1px solid rgba(244,63,94,.22); }
+    html.dark .btn-rose { color: #fda4af; }
+
+    .input, .select {
+      width: 100%; padding: 10px 13px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      font-size: 13.5px; outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    .input:focus, .select:focus { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,.18); }
+    .label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); margin-bottom: 6px; }
+
+    .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 22px; }
+    .page-head h2 { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+    .page-head p { font-size: 13.5px; color: var(--text-muted); margin-top: 2px; }
+
+    .grid { display: grid; gap: 18px; }
+    .g-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .g-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .g-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .g-chart { grid-template-columns: 2fr 1fr; }
+
+    .stat-card { padding: 20px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; transition: transform .2s; }
+    .stat-card:hover { transform: translateY(-2px); }
+    .stat-title { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); }
+    .stat-val { font-size: 28px; font-weight: 800; margin-top: 6px; letter-spacing: -.02em; }
+    .stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .stat-ico {
+      width: 48px; height: 48px; border-radius: 15px; display: flex; align-items: center; justify-content: center;
+      font-size: 22px; color: #fff; flex-shrink: 0;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; white-space: nowrap; border: 1px solid transparent;
+    }
+    .b-available, .b-paid, .b-checked_in, .b-completed { background: rgba(16,185,129,.12); color: #059669; border-color: rgba(16,185,129,.25); }
+    .b-occupied, .b-unpaid, .b-cancelled, .b-urgent { background: rgba(244,63,94,.12); color: #e11d48; border-color: rgba(244,63,94,.25); }
+    .b-reserved, .b-partial, .b-pending, .b-high { background: rgba(245,158,11,.14); color: #b45309; border-color: rgba(245,158,11,.28); }
+    .b-cleaning, .b-in_progress, .b-medium { background: rgba(14,165,233,.12); color: #0284c7; border-color: rgba(14,165,233,.25); }
+    .b-maintenance { background: rgba(139,92,246,.12); color: #7c3aed; border-color: rgba(139,92,246,.25); }
+    .b-confirmed { background: rgba(99,102,241,.12); color: #4f46e5; border-color: rgba(99,102,241,.25); }
+    .b-checked_out, .b-void, .b-low { background: rgba(100,116,139,.12); color: #64748b; border-color: rgba(100,116,139,.25); }
+    html.dark .b-available, html.dark .b-paid, html.dark .b-checked_in, html.dark .b-completed { color: #6ee7b7; }
+    html.dark .b-occupied, html.dark .b-unpaid, html.dark .b-cancelled, html.dark .b-urgent { color: #fda4af; }
+    html.dark .b-reserved, html.dark .b-partial, html.dark .b-pending, html.dark .b-high { color: #fcd34d; }
+    html.dark .b-cleaning, html.dark .b-in_progress, html.dark .b-medium { color: #7dd3fc; }
+    html.dark .b-maintenance { color: #c4b5fd; }
+    html.dark .b-confirmed { color: #a5b4fc; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th {
+      text-align: left; padding: 12px 18px; font-size: 11px; font-weight: 700; text-transform: uppercase;
+      color: var(--text-muted); background: var(--surface-2); border-bottom: 1px solid var(--border);
+    }
+    td { padding: 13px 18px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--surface-2); }
+
+    /* Room Card */
+    .room-card { overflow: hidden; display: flex; flex-direction: column; transition: transform .22s, box-shadow .22s; }
+    .room-card:hover { transform: translateY(-4px); box-shadow: 0 18px 34px -14px rgba(15,23,42,.22); }
+    .room-banner {
+      height: 136px; position: relative; padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between;
+      color: #fff;
+    }
+    .room-banner.st-available { background: linear-gradient(135deg, #065f46, #10b981); }
+    .room-banner.st-occupied { background: linear-gradient(135deg, #9f1239, #f43f5e); }
+    .room-banner.st-reserved { background: linear-gradient(135deg, #92400e, #f59e0b); }
+    .room-banner.st-cleaning { background: linear-gradient(135deg, #075985, #0ea5e9); }
+    .room-banner.st-maintenance { background: linear-gradient(135deg, #5b21b6, #8b5cf6); }
+    .room-num { font-size: 24px; font-weight: 800; line-height: 1; }
+    .room-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+
+    /* Calendar */
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    .cal-cell {
+      min-height: 86px; padding: 8px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-2); font-size: 11px;
+    }
+    .cal-cell.today { border-color: #f59e0b; background: var(--accent-soft); }
+    .cal-pill {
+      margin-top: 4px; padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 700;
+      background: rgba(99,102,241,.16); color: #4338ca; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    html.dark .cal-pill { color: #c7d2fe; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2,6,23,.65); backdrop-filter: blur(5px);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60;
+    }
+    .modal {
+      width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+      box-shadow: 0 25px 60px -15px rgba(0,0,0,.45);
+    }
+    .modal.lg { max-width: 720px; }
+    .modal-head {
+      padding: 18px 22px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-head h3 { font-size: 17px; font-weight: 800; }
+    .modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+
+    /* Login Split */
+    .login-wrap { min-height: 100vh; display: grid; grid-template-columns: 1.25fr 1fr; }
+    .login-hero {
+      position: relative; background: linear-gradient(140deg, #0b1120 0%, #1e293b 55%, #78350f 100%);
+      color: #fff; padding: 48px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+    }
+    .login-hero::before {
+      content: ''; position: absolute; width: 480px; height: 480px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(245,158,11,.28), transparent 70%);
+      top: -120px; right: -120px; pointer-events: none;
+    }
+    .login-panel {
+      display: flex; flex-direction: column; justify-content: space-between; padding: 36px 48px; background: var(--bg);
+    }
+    .login-box { max-width: 410px; width: 100%; margin: auto; }
+
+    /* Toast */
+    #toast-wrap { position: fixed; bottom: 20px; right: 20px; z-index: 100; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      padding: 12px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+      box-shadow: 0 12px 30px rgba(0,0,0,.18); font-size: 13px; font-weight: 600;
+      display: flex; align-items: center; gap: 8px; min-width: 220px;
+    }
+
+    .tabs {
+      display: inline-flex; padding: 4px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .tab-btn { padding: 7px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+    .tab-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+
+    .mobile-menu-btn { display: none; padding: 8px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); }
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(2,6,23,.65); z-index: 35; }
+
+    @media (max-width: 1100px) {
+      .g-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .g-chart { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 860px) {
+      .login-wrap { grid-template-columns: 1fr; }
+      .login-hero { display: none; }
+      .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-overlay.open { display: block; }
+      .mobile-menu-btn { display: inline-flex; }
+      .g-3, .g-2 { grid-template-columns: 1fr; }
+      .content { padding: 16px; }
+    }
+    @media print {
+      .sidebar, .topbar, .no-print, #toast-wrap { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .modal-backdrop { position: static; background: none; padding: 0; }
+      .modal { max-width: 100%; border: none; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="toast-wrap"></div>
+
+  <script>
+    const I18N = {
+      km: {
+        brand: 'អង្គរ ហ្គ្រេន',
+        brandSub: 'ប្រព័ន្ធគ្រប់គ្រងសណ្ឋាគារ',
+        nav: {
+          dashboard: 'ផ្ទាំងគ្រប់គ្រង',
+          new_rental: 'ចុះឈ្មោះភ្ញៀវថ្មី',
+          rooms: 'បន្ទប់ & ប្រភេទ',
+          bookings: 'ការកក់ & Check-in',
+          guests: 'ភ្ញៀវស្នាក់នៅ',
+          invoices: 'វិក្កយបត្រ USD/KHR',
+          services: 'សេវាបន្ថែម',
+          housekeeping: 'សម្អាត & ជួសជុល',
+          staff: 'បុគ្គលិក',
+          reports: 'របាយការណ៍ CSV',
+          settings: 'ការកំណត់',
+          profile: 'គណនីខ្ញុំ',
+          logout: 'ចាកចេញ',
+        },
+        status: {
+          available: 'ទំនេរ', occupied: 'មានភ្ញៀវ', reserved: 'បានកក់',
+          cleaning: 'កំពុងសម្អាត', maintenance: 'កំពុងជួសជុល',
+          pending: 'រង់ចាំ', confirmed: 'បានបញ្ជាក់', checked_in: 'បាន Check-in',
+          checked_out: 'បាន Check-out', cancelled: 'បានបោះបង់',
+          unpaid: 'មិនទាន់បង់', partial: 'បង់ខ្លះ', paid: 'បង់រួច', void: 'មោឃៈ',
+          in_progress: 'កំពុងធ្វើ', completed: 'រួចរាល់',
+        },
+      },
+      en: {
+        brand: 'Angkor Grand',
+        brandSub: 'Hotel Management System',
+        nav: {
+          dashboard: 'Dashboard',
+          new_rental: 'New Check-in',
+          rooms: 'Rooms & Types',
+          bookings: 'Bookings & Check-in',
+          guests: 'Guests',
+          invoices: 'Invoices USD/KHR',
+          services: 'Extra Services',
+          housekeeping: 'Housekeeping',
+          staff: 'Staff Accounts',
+          reports: 'Reports & CSV',
+          settings: 'Settings',
+          profile: 'My Profile',
+          logout: 'Sign Out',
+        },
+        status: {
+          available: 'Available', occupied: 'Occupied', reserved: 'Reserved',
+          cleaning: 'Cleaning', maintenance: 'Maintenance',
+          pending: 'Pending', confirmed: 'Confirmed', checked_in: 'Checked In',
+          checked_out: 'Checked Out', cancelled: 'Cancelled',
+          unpaid: 'Unpaid', partial: 'Partial', paid: 'Paid', void: 'Void',
+          in_progress: 'In Progress', completed: 'Completed',
+        },
+      },
+    };
+
+    const state = {
+      lang: localStorage.getItem('hms_lang') || 'km',
+      dark: localStorage.getItem('hms_theme') === 'dark',
+      token: localStorage.getItem('hms_token') || '',
+      user: JSON.parse(localStorage.getItem('hms_user') || 'null'),
+      page: 'dashboard',
+      sidebarOpen: false,
+      needsSetup: false,
+      bookingView: 'list',
+      roomTab: 'rooms',
+      calMonth: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+      data: {},
+    };
+
+    if (state.dark) document.documentElement.classList.add('dark');
+
+    const t = () => I18N[state.lang] || I18N.km;
+    const usd = (n) => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const khr = (n) => Math.round(Number(n || 0)).toLocaleString('en-US') + ' ៛';
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    const badge = (st, label) => `<span class="badge b-${esc(st)}">${esc(label || t().status[st] || st)}</span>`;
+
+    function toast(msg, ok = true) {
+      const wrap = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.innerHTML = `<span style="font-size:16px">${ok ? '✅' : '⚠️'}</span><span>${esc(msg)}</span>`;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    async function api(url, opts = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+      if (state.token) headers.Authorization = `Bearer ${state.token}`;
+      const res = await fetch(url, { ...opts, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (res.status === 401 && !url.includes('/auth/login')) {
+          logoutLocal();
+        }
+        throw new Error(data.message || 'Request failed');
+      }
+      return data;
+    }
+
+    function logoutLocal() {
+      state.token = '';
+      state.user = null;
+      localStorage.removeItem('hms_token');
+      localStorage.removeItem('hms_user');
+      render();
+    }
+
+    function toggleTheme() {
+      state.dark = !state.dark;
+      document.documentElement.classList.toggle('dark', state.dark);
+      localStorage.setItem('hms_theme', state.dark ? 'dark' : 'light');
+      render();
+    }
+
+    function toggleLang() {
+      state.lang = state.lang === 'km' ? 'en' : 'km';
+      localStorage.setItem('hms_lang', state.lang);
+      render();
+    }
+
+    async function go(page) {
+      state.page = page;
+      state.sidebarOpen = false;
+      await loadPageData();
+      render();
+    }
+
+    async function loadPageData() {
+      if (!state.token) {
+        const s = await api('/api/auth/setup-status').catch(() => ({ needsSetup: false }));
+        state.needsSetup = s.needsSetup;
+        return;
+      }
+      try {
+        if (state.page === 'dashboard') {
+          state.data.dashboard = await api('/api/dashboard');
+        } else if (state.page === 'new_rental') {
+          const today = new Date().toISOString().slice(0, 10);
+          const tmr = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+          state.data.nrCi = state.data.nrCi || today;
+          state.data.nrCo = state.data.nrCo || tmr;
+          const [g, s, avail] = await Promise.all([
+            api('/api/guests'),
+            api('/api/settings'),
+            api(`/api/rooms/available?check_in_date=${state.data.nrCi}&check_out_date=${state.data.nrCo}`),
+          ]);
+          state.data.guests = g.guests;
+          state.data.settings = s.settings;
+          state.data.availRooms = avail.rooms;
+        } else if (state.page === 'rooms') {
+          const [r, rt] = await Promise.all([api('/api/rooms'), api('/api/room-types')]);
+          state.data.rooms = r.rooms; state.data.roomTypes = rt.roomTypes;
+        } else if (state.page === 'bookings') {
+          const [b, g, s] = await Promise.all([api('/api/bookings'), api('/api/guests'), api('/api/services')]);
+          state.data.bookings = b.bookings; state.data.guests = g.guests; state.data.services = s.services;
+        } else if (state.page === 'guests') {
+          state.data.guests = (await api('/api/guests')).guests;
+        } else if (state.page === 'invoices') {
+          state.data.invoices = (await api('/api/invoices')).invoices;
+        } else if (state.page === 'services') {
+          state.data.services = (await api('/api/services')).services;
+        } else if (state.page === 'housekeeping') {
+          const [hk, r] = await Promise.all([api('/api/housekeeping'), api('/api/rooms')]);
+          state.data.tasks = hk.tasks; state.data.rooms = r.rooms;
+        } else if (state.page === 'staff') {
+          state.data.users = (await api('/api/users')).users;
+        } else if (state.page === 'reports') {
+          const start = state.data.repStart || new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);
+          const end = state.data.repEnd || new Date().toISOString().slice(0, 10);
+          state.data.repStart = start; state.data.repEnd = end;
+          state.data.report = await api(`/api/reports?period=daily&start_date=${start}&end_date=${end}`);
+        } else if (state.page === 'settings') {
+          state.data.settings = (await api('/api/settings')).settings;
+        }
+      } catch (e) {
+        toast(e.message, false);
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // SVG Charts (Zero dependency, razor sharp!)
+    // -----------------------------------------------------------------------
+    function renderAreaChart(series) {
+      if (!series || !series.length) return '';
+      const w = 680, h = 230, padL = 48, padR = 16, padT = 16, padB = 30;
+      const maxVal = Math.max(100, ...series.map((s) => s.revenue_usd));
+      const xStep = (w - padL - padR) / Math.max(1, series.length - 1);
+      const pts = series.map((s, i) => [padL + i * xStep, padT + (1 - s.revenue_usd / maxVal) * (h - padT - padB)]);
+      const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+      const areaPath = `${linePath} L${pts[pts.length - 1][0].toFixed(1)},${h - padB} L${padL},${h - padB} Z`;
+      const grid = [0, 0.5, 1].map((f) => {
+        const y = padT + (1 - f) * (h - padT - padB);
+        return `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="4"/>
+                <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--text-muted)">$${Math.round(maxVal * f)}</text>`;
+      }).join('');
+      const labels = series.filter((_, i) => i % 2 === 0 || i === series.length - 1).map((s) => {
+        const i = series.indexOf(s);
+        return `<text x="${padL + i * xStep}" y="${h - 8}" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">${s.label}</text>`;
+      }).join('');
+      const dots = pts.map((p, i) => series[i].revenue_usd > 0
+        ? `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#f59e0b" stroke="var(--surface)" stroke-width="2"><title>${series[i].date}: ${usd(series[i].revenue_usd)}</title></circle>` : '').join('');
+      return `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:230px;overflow:visible">
+          <defs>
+            <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.38"/>
+              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          ${grid}
+          <path d="${areaPath}" fill="url(#revGrad)"/>
+          <path d="${linePath}" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          ${dots}
+          ${labels}
+        </svg>`;
+    }
+
+    function renderDonut(dist) {
+      const colors = { available: '#10b981', occupied: '#f43f5e', reserved: '#f59e0b', cleaning: '#0ea5e9', maintenance: '#8b5cf6' };
+      const total = dist.reduce((a, b) => a + b.value, 0) || 1;
+      let acc = 0;
+      const r = 64, c = 2 * Math.PI * r;
+      const segs = dist.filter((d) => d.value > 0).map((d) => {
+        const len = (d.value / total) * c;
+        const off = -acc;
+        acc += len;
+        return `<circle cx="90" cy="90" r="${r}" fill="none" stroke="${colors[d.key]}" stroke-width="22"
+                stroke-dasharray="${len.toFixed(1)} ${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" />`;
+      }).join('');
+      const legend = dist.map((d) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:10px;background:var(--surface-2);font-size:12px">
+          <span style="display:flex;align-items:center;gap:7px"><span style="width:9px;height:9px;border-radius:50%;background:${colors[d.key]}"></span>${t().status[d.key]}</span>
+          <strong>${d.value}</strong>
+        </div>`).join('');
+      return `
+        <div style="display:flex;flex-direction:column;align-items:center;gap:14px">
+          <svg viewBox="0 0 180 180" style="width:170px;height:170px;transform:rotate(-90deg)">
+            <circle cx="90" cy="90" r="${r}" fill="none" stroke="var(--border)" stroke-width="22"/>
+            ${segs}
+            <text x="90" y="96" text-anchor="middle" font-size="24" font-weight="800" fill="var(--text)" transform="rotate(90 90 90)">${total}</text>
+          </svg>
+          <div class="grid g-2" style="width:100%;gap:8px">${legend}</div>
+        </div>`;
+    }
+
+    function renderModal(title, bodyHtml, large = false) {
+      closeModal();
+      const wrap = document.createElement('div');
+      wrap.id = 'active-modal';
+      wrap.className = 'modal-backdrop';
+      wrap.innerHTML = `
+        <div class="modal ${large ? 'lg' : ''}">
+          <div class="modal-head">
+            <h3>${title}</h3>
+            <button class="btn btn-secondary btn-sm no-print" onclick="closeModal()">✕</button>
+          </div>
+          <div class="modal-body">${bodyHtml}</div>
+        </div>`;
+      wrap.addEventListener('click', (e) => { if (e.target === wrap) closeModal(); });
+      document.body.appendChild(wrap);
+    }
+    function closeModal() {
+      const m = document.getElementById('active-modal');
+      if (m) m.remove();
+    }
+
+    // -----------------------------------------------------------------------
+    // Views
+    // -----------------------------------------------------------------------
+    function viewLogin() {
+      const isSetup = state.needsSetup;
+      return `
+        <div class="login-wrap">
+          <div class="login-hero">
+            <div style="display:flex;align-items:center;gap:12px;position:relative">
+              <div class="brand-logo">🏨</div>
+              <div>
+                <h1 style="font-size:20px;font-weight:800">${t().brand}</h1>
+                <p style="font-size:12px;color:#fcd34d">${t().brandSub}</p>
+              </div>
+            </div>
+            <div style="max-width:500px;position:relative">
+              <div style="display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.3);color:#fcd34d;font-size:12px;font-weight:700;margin-bottom:20px">✨ Enterprise Hospitality Platform</div>
+              <h2 style="font-size:38px;font-weight:800;line-height:1.18;letter-spacing:-.02em">
+                ${state.lang === 'km' ? 'គ្រប់គ្រងសណ្ឋាគារ ប្រកបដោយភាពទាន់សម័យ និងប្រណិត' : 'Elevate Your Hospitality Operations'}
+              </h2>
+              <p style="margin-top:16px;color:#cbd5e1;font-size:15px">
+                ${state.lang === 'km' ? 'បន្ទប់ ការកក់ ប្រតិទិន Check-in/out វិក្កយបត្រ USD/KHR សេវាបន្ថែម Housekeeping និងរបាយការណ៍ CSV។' : 'Manage rooms, reservations, calendar, check-ins, USD/KHR billing, housekeeping & reports.'}
+              </p>
+              <div class="grid g-3" style="margin-top:34px;gap:12px">
+                <div style="padding:16px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)">
+                  <div style="font-size:18px;font-weight:800;color:#fcd34d">USD / KHR</div>
+                  <div style="font-size:11.5px;color:#94a3b8">Multi-Currency</div>
+                </div>
+                <div style="padding:16px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)">
+                  <div style="font-size:18px;font-weight:800;color:#fcd34d">4 Roles</div>
+                  <div style="font-size:11.5px;color:#94a3b8">RBAC Security</div>
+                </div>
+                <div style="padding:16px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)">
+                  <div style="font-size:18px;font-weight:800;color:#fcd34d">SQLite</div>
+                  <div style="font-size:11.5px;color:#94a3b8">Live Local DB</div>
+                </div>
+              </div>
+            </div>
+            <p style="font-size:12px;color:#64748b;position:relative">© ${new Date().getFullYear()} ${t().brand} Hotel Management System</p>
+          </div>
+
+          <div class="login-panel">
+            <div style="display:flex;justify-content:flex-end;gap:8px">
+              <button class="btn btn-secondary btn-sm" onclick="toggleLang()">🌐 ${state.lang === 'km' ? 'ខ្មែរ' : 'EN'}</button>
+              <button class="btn btn-secondary btn-sm" onclick="toggleTheme()">${state.dark ? '☀️' : '🌙'}</button>
+            </div>
+            <div class="login-box">
+              ${isSetup ? `<div class="badge b-available" style="margin-bottom:12px">🛡️ First-time Admin Setup</div>` : ''}
+              <h2 style="font-size:28px;font-weight:800">${isSetup ? (state.lang === 'km' ? 'បង្កើត Admin ដំបូង' : 'Create First Admin') : (state.lang === 'km' ? 'សូមស្វាគមន៍ត្រឡប់មកវិញ' : 'Welcome back')}</h2>
+              <p style="color:var(--text-muted);font-size:13.5px;margin-top:6px;margin-bottom:26px">
+                ${isSetup ? (state.lang === 'km' ? 'ប្រព័ន្ធមិនទាន់មានគណនីទេ។ សូមបង្កើតគណនី Admin ដំបូង។' : 'Create the initial Admin account to start using the system.') : (state.lang === 'km' ? 'ចូលគណនីដើម្បីគ្រប់គ្រងសណ្ឋាគារ' : 'Sign in to manage your hotel')}
+              </p>
+              <form onsubmit="handleAuth(event)" style="display:flex;flex-direction:column;gap:14px">
+                ${isSetup ? `
+                  <div><label class="label">Full Name</label><input class="input" name="full_name" required placeholder="Sokha Chan"/></div>
+                  <div class="grid g-2" style="gap:12px">
+                    <div><label class="label">Username</label><input class="input" name="username" required placeholder="admin"/></div>
+                    <div><label class="label">Phone</label><input class="input" name="phone" placeholder="012 345 678"/></div>
+                  </div>
+                  <div><label class="label">Email</label><input type="email" class="input" name="email" required placeholder="admin@hotel.com"/></div>
+                ` : `
+                  <div><label class="label">Username or Email</label><input class="input" name="identifier" required placeholder="admin"/></div>
+                `}
+                <div><label class="label">Password</label><input type="password" class="input" name="password" required minlength="${isSetup ? 6 : 1}" placeholder="••••••••"/></div>
+                <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;margin-top:6px">
+                  ${isSetup ? (state.lang === 'km' ? 'បង្កើត Admin ដំបូង →' : 'Create Admin Account →') : (state.lang === 'km' ? 'ចូលប្រព័ន្ធ →' : 'Sign In →')}
+                </button>
+              </form>
+            </div>
+            <div style="text-align:center;font-size:12px;color:var(--text-muted)">Secured with scrypt hashing & JWT</div>
+          </div>
+        </div>`;
+    }
+
+    async function handleAuth(e) {
+      e.preventDefault();
+      const fd = Object.fromEntries(new FormData(e.target).entries());
+      try {
+        const endpoint = state.needsSetup ? '/api/auth/setup-admin' : '/api/auth/login';
+        const res = await api(endpoint, { method: 'POST', body: JSON.stringify(fd) });
+        state.token = res.token;
+        state.user = res.user;
+        localStorage.setItem('hms_token', res.token);
+        localStorage.setItem('hms_user', JSON.stringify(res.user));
+        toast(state.needsSetup ? 'Admin account created!' : 'Signed in successfully!');
+        await go('dashboard');
+      } catch (err) {
+        toast(err.message, false);
+      }
+    }
+
+    function viewDashboard() {
+      const d = state.data.dashboard;
+      if (!d) return `<div class="card" style="padding:40px;text-align:center">Loading...</div>`;
+      const s = d.stats;
+      const rate = Number(d.settings?.usd_to_khr_rate || 4100);
+      return `
+        <div class="page-head">
+          <div>
+            <h2>${state.lang === 'km' ? 'ផ្ទាំងគ្រប់គ្រងទូទៅ' : 'Executive Dashboard'}</h2>
+            <p>${state.lang === 'km' ? 'ទិដ្ឋភាពសណ្ឋាគារប្រចាំថ្ងៃជាក់ស្តែង' : 'Real-time overview of occupancy, arrivals & revenue'}</p>
+          </div>
+          <button class="btn btn-secondary" onclick="go('dashboard')">🔄 ${state.lang === 'km' ? 'ផ្ទុកឡើងវិញ' : 'Refresh'}</button>
+        </div>
+
+        <div class="grid g-4" style="margin-bottom:18px">
+          <div class="card stat-card">
+            <div><div class="stat-title">${state.lang === 'km' ? 'បន្ទប់ទំនេរ' : 'Available Rooms'}</div><div class="stat-val">${s.available_rooms}</div><div class="stat-sub">/ ${s.total_rooms} total</div></div>
+            <div class="stat-ico" style="background:linear-gradient(135deg,#10b981,#059669)">🚪</div>
+          </div>
+          <div class="card stat-card">
+            <div><div class="stat-title">${state.lang === 'km' ? 'បន្ទប់មានភ្ញៀវ' : 'Occupied Rooms'}</div><div class="stat-val">${s.occupied_rooms}</div><div class="stat-sub" style="color:#10b981;font-weight:700">${s.occupancy_rate}% occupancy</div></div>
+            <div class="stat-ico" style="background:linear-gradient(135deg,#f43f5e,#e11d48)">🛏️</div>
+          </div>
+          <div class="card stat-card">
+            <div><div class="stat-title">${state.lang === 'km' ? 'ចំណូលថ្ងៃនេះ' : 'Revenue Today'}</div><div class="stat-val">${usd(s.revenue_today_usd)}</div><div class="stat-sub">${khr(s.revenue_today_usd * rate)}</div></div>
+            <div class="stat-ico" style="background:linear-gradient(135deg,#f59e0b,#d97706)">💵</div>
+          </div>
+          <div class="card stat-card">
+            <div><div class="stat-title">${state.lang === 'km' ? 'ចំណូលខែនេះ' : 'Revenue Month'}</div><div class="stat-val">${usd(s.revenue_month_usd)}</div><div class="stat-sub">${khr(s.revenue_month_usd * rate)}</div></div>
+            <div class="stat-ico" style="background:linear-gradient(135deg,#6366f1,#4f46e5)">📈</div>
+          </div>
+        </div>
+
+        <div class="grid g-3" style="margin-bottom:20px">
+          <div class="card stat-card">
+            <div><div class="stat-title">${state.lang === 'km' ? 'Check-in ថ្ងៃនេះ' : 'Check-ins Today'}</div><div class="stat-val">${s.check_ins_today}</div></div>
+            <div class="stat-ico" style="background:linear-gradient(135deg,#0ea5e9,#0284c7)">📥</div>
+          </div>
+          <div class="card stat-card">
+            <div><div class="stat-title">${state.lang === 'km' ? 'Check-out ថ្ងៃនេះ' : 'Check-outs Today'}</div><div class="stat-val">${s.check_outs_today}</div></div>
+            <div class="stat-ico" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed)">📤</div>
+          </div>
+          <div class="card stat-card">
+            <div><div class="stat-title">${state.lang === 'km' ? 'ការងារសម្អាត/ជួសជុល' : 'Pending Tasks'}</div><div class="stat-val">${s.pending_tasks}</div></div>
+            <div class="stat-ico" style="background:linear-gradient(135deg,#f59e0b,#ea580c)">🧹</div>
+          </div>
+        </div>
+
+        <div class="grid g-chart" style="margin-bottom:20px">
+          <div class="card" style="padding:22px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+              <h3 style="font-size:15.5px;font-weight:800">${state.lang === 'km' ? 'ចំណូល ១៤ ថ្ងៃចុងក្រោយ (USD)' : 'Revenue Trend (Last 14 Days)'}</h3>
+              <span class="badge b-reserved">1 USD = ${rate.toLocaleString()} ៛</span>
+            </div>
+            ${renderAreaChart(d.revenueSeries)}
+          </div>
+          <div class="card" style="padding:22px">
+            <h3 style="font-size:15.5px;font-weight:800;margin-bottom:14px">${state.lang === 'km' ? 'ស្ថានភាពបន្ទប់' : 'Room Status'}</h3>
+            ${renderDonut(d.roomStatusDistribution)}
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+            <h3 style="font-size:15.5px;font-weight:800">${state.lang === 'km' ? 'ការកក់ថ្មីៗ' : 'Recent Reservations'}</h3>
+            <button class="btn btn-secondary btn-sm" onclick="go('bookings')">View All →</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Code</th><th>Guest</th><th>Room</th><th>Dates</th><th>Status</th></tr></thead>
+              <tbody>
+                ${d.recentBookings.map((b) => `
+                  <tr>
+                    <td><strong style="color:#d97706;font-family:monospace">${esc(b.booking_code)}</strong></td>
+                    <td><strong>${esc(b.guest_name)}</strong><div style="font-size:11.5px;color:var(--text-muted)">${esc(b.guest_phone)}</div></td>
+                    <td><strong>#${esc(b.room_number)}</strong><div style="font-size:11.5px;color:var(--text-muted)">${esc(state.lang === 'km' ? b.room_type_km : b.room_type_en)}</div></td>
+                    <td style="font-size:12.5px">${b.check_in_date} → ${b.check_out_date}</td>
+                    <td>${badge(b.status)}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function viewNewRental() {
+      const guests = state.data.guests || [];
+      const avail = state.data.availRooms || [];
+      const s = state.data.settings || { tax_rate: 10, usd_to_khr_rate: 4100 };
+      const ci = state.data.nrCi || new Date().toISOString().slice(0, 10);
+      const co = state.data.nrCo || new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+      const mode = state.data.nrMode || 'new';
+      return `
+        <div class="page-head">
+          <div>
+            <h2>${state.lang === 'km' ? 'ចុះឈ្មោះអ្នកជួលបន្ទប់ថ្មី' : 'New Guest Walk-in / Check-in'}</h2>
+            <p>${state.lang === 'km' ? 'បញ្ចូលព័ត៌មានភ្ញៀវ ជ្រើសបន្ទប់ទំនេរ Check-in និងទទួលប្រាក់កក់ក្នុងទំព័រតែមួយ' : 'Register guest, select available room, check in & collect deposit'}</p>
+          </div>
+        </div>
+        <form onsubmit="submitWalkIn(event)" class="grid g-chart" style="align-items:start">
+          <div style="display:flex;flex-direction:column;gap:18px">
+            <div class="card" style="padding:22px;display:flex;flex-direction:column;gap:14px">
+              <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:12px">
+                <strong style="font-size:15.5px">1. ${state.lang === 'km' ? 'ព័ត៌មានភ្ញៀវ' : 'Guest Information'}</strong>
+                <div class="tabs">
+                  <button type="button" class="tab-btn ${mode === 'new' ? 'active' : ''}" onclick="state.data.nrMode='new';render()">${state.lang === 'km' ? 'ភ្ញៀវថ្មី' : 'New Guest'}</button>
+                  <button type="button" class="tab-btn ${mode === 'existing' ? 'active' : ''}" onclick="state.data.nrMode='existing';render()">${state.lang === 'km' ? 'ភ្ញៀវចាស់' : 'Existing'}</button>
+                </div>
+              </div>
+              ${mode === 'existing' ? `
+                <div><label class="label">${state.lang === 'km' ? 'ជ្រើសរើសភ្ញៀវ' : 'Select Guest'}</label>
+                <select class="select" name="guest_id" required>${guests.map((g) => `<option value="${g.id}">${esc(g.full_name)} — ${esc(g.phone)}</option>`).join('')}</select></div>
+              ` : `
+                <div class="grid g-2">
+                  <div><label class="label">${state.lang === 'km' ? 'ឈ្មោះពេញ *' : 'Full Name *'}</label><input class="input" name="full_name" required placeholder="${state.lang === 'km' ? 'ឧ. សុខ ដារ៉ា' : 'e.g. Sok Dara'}"/></div>
+                  <div><label class="label">${state.lang === 'km' ? 'លេខទូរស័ព្ទ *' : 'Phone *'}</label><input class="input" name="phone" required placeholder="012 345 678"/></div>
+                </div>
+                <div class="grid g-3">
+                  <div><label class="label">${state.lang === 'km' ? 'ភេទ' : 'Gender'}</label><select class="select" name="gender"><option value="male">${state.lang === 'km' ? 'ប្រុស' : 'Male'}</option><option value="female">${state.lang === 'km' ? 'ស្រី' : 'Female'}</option></select></div>
+                  <div><label class="label">${state.lang === 'km' ? 'សញ្ជាតិ' : 'Nationality'}</label><input class="input" name="nationality" value="Cambodian"/></div>
+                  <div><label class="label">Email</label><input class="input" type="email" name="email" placeholder="optional"/></div>
+                </div>
+                <div class="grid g-2">
+                  <div><label class="label">${state.lang === 'km' ? 'ប្រភេទឯកសារ' : 'ID Type'}</label><select class="select" name="id_type"><option value="national_id">National ID</option><option value="passport">Passport</option></select></div>
+                  <div><label class="label">${state.lang === 'km' ? 'លេខអត្តសញ្ញាណប័ណ្ណ/Passport' : 'ID Number'}</label><input class="input" name="id_number"/></div>
+                </div>
+                <div><label class="label">${state.lang === 'km' ? 'អាសយដ្ឋាន' : 'Address'}</label><input class="input" name="address" placeholder="Phnom Penh / Province"/></div>
+              `}
+            </div>
+
+            <div class="card" style="padding:22px;display:flex;flex-direction:column;gap:14px">
+              <strong style="font-size:15.5px;border-bottom:1px solid var(--border);padding-bottom:12px">2. ${state.lang === 'km' ? 'កាលបរិច្ឆេទ & ជ្រើសបន្ទប់' : 'Stay Dates & Room'}</strong>
+              <div class="grid g-4">
+                <div><label class="label">Check-in</label><input class="input" type="date" id="nr-ci" name="check_in_date" value="${ci}" required onchange="reloadNrRooms()"/></div>
+                <div><label class="label">Check-out</label><input class="input" type="date" id="nr-co" name="check_out_date" value="${co}" required onchange="reloadNrRooms()"/></div>
+                <div><label class="label">${state.lang === 'km' ? 'មនុស្សធំ' : 'Adults'}</label><input class="input" type="number" min="1" name="adults" value="1"/></div>
+                <div><label class="label">${state.lang === 'km' ? 'កុមារ' : 'Children'}</label><input class="input" type="number" min="0" name="children" value="0"/></div>
+              </div>
+              <div>
+                <label class="label">${state.lang === 'km' ? `បន្ទប់ទំនេរ (${avail.length})` : `Available Rooms (${avail.length})`}</label>
+                <select class="select" name="room_id" id="nr-room" required onchange="updateNrSummary()">
+                  ${avail.length ? avail.map((r) => `<option value="${r.id}" data-price="${r.effective_price_usd}">#${esc(r.room_number)} — ${esc(state.lang === 'km' ? r.room_type_km : r.room_type_en)} (${usd(r.effective_price_usd)}/nt)</option>`).join('') : `<option value="">No rooms available</option>`}
+                </select>
+              </div>
+              <div><label class="label">${state.lang === 'km' ? 'កំណត់ចំណាំ / សំណើពិសេស' : 'Special Requests'}</label><input class="input" name="special_requests" placeholder="Optional"/></div>
+              <label style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);cursor:pointer">
+                <input type="checkbox" name="check_in_now" checked style="width:16px;height:16px;accent-color:#f59e0b"/>
+                <div><strong>${state.lang === 'km' ? 'Check-in ចូលស្នាក់នៅភ្លាមៗ' : 'Check in immediately'}</strong><div style="font-size:11.5px;color:var(--text-muted)">${state.lang === 'km' ? 'ដូរស្ថានភាពបន្ទប់ទៅ "មានភ្ញៀវ"' : 'Sets room status to Occupied'}</div></div>
+              </label>
+            </div>
+
+            <div class="card" style="padding:22px;display:flex;flex-direction:column;gap:14px">
+              <strong style="font-size:15.5px;border-bottom:1px solid var(--border);padding-bottom:12px">3. ${state.lang === 'km' ? 'ប្រាក់កក់ / បង់ដំបូង (ស្រេចចិត្ត)' : 'Deposit / Payment (Optional)'}</strong>
+              <div class="grid g-4">
+                <div><label class="label">Currency</label><select class="select" name="deposit_currency"><option value="USD">USD ($)</option><option value="KHR">KHR (៛)</option></select></div>
+                <div><label class="label">Amount</label><input class="input" type="number" step="0.01" min="0" name="deposit_amount" placeholder="0.00"/></div>
+                <div><label class="label">Method</label><select class="select" name="payment_method"><option value="cash">Cash</option><option value="aba_khqr">ABA KHQR</option><option value="credit_card">Credit Card</option><option value="bank_transfer">Bank Transfer</option></select></div>
+                <div><label class="label">Ref #</label><input class="input" name="reference_number" placeholder="Optional"/></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="padding:22px;position:sticky;top:84px;display:flex;flex-direction:column;gap:12px">
+            <strong style="font-size:13px;text-transform:uppercase;color:#d97706">✨ ${state.lang === 'km' ? 'សង្ខេបការជួលបន្ទប់' : 'Rental Summary'}</strong>
+            <div style="font-size:13.5px;display:flex;flex-direction:column;gap:8px" id="nr-summary">
+              <div style="display:flex;justify-content:space-between"><span style="color:var(--text-muted)">Tax</span><span>${s.tax_rate}%</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:var(--text-muted)">Rate</span><span>1$ = ${Number(s.usd_to_khr_rate).toLocaleString()} ៛</span></div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;margin-top:6px" ${avail.length ? '' : 'disabled'}>
+              ${state.lang === 'km' ? 'ចុះឈ្មោះ & Check-in ភ្លាម' : 'Register & Check In Now'} →
+            </button>
+          </div>
+        </form>`;
+    }
+
+    async function reloadNrRooms() {
+      const ci = document.getElementById('nr-ci').value;
+      const co = document.getElementById('nr-co').value;
+      state.data.nrCi = ci;
+      state.data.nrCo = co;
+      if (ci && co && co > ci) {
+        const res = await api(`/api/rooms/available?check_in_date=${ci}&check_out_date=${co}`);
+        state.data.availRooms = res.rooms || [];
+        render();
+      }
+    }
+
+    async function submitWalkIn(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const body = Object.fromEntries(fd.entries());
+      body.check_in_now = fd.get('check_in_now') === 'on';
+      try {
+        const res = await api('/api/bookings/walk-in', { method: 'POST', body: JSON.stringify(body) });
+        toast(`${state.lang === 'km' ? 'ចុះឈ្មោះជួលបន្ទប់ជោគជ័យ!' : 'Checked in!'} (${res.booking_code})`);
+        await go('bookings');
+      } catch (err) {
+        toast(err.message, false);
+      }
+    }
+
+    function viewRooms() {
+      const rooms = state.data.rooms || [];
+      const types = state.data.roomTypes || [];
+      return `
+        <div class="page-head">
+          <div>
+            <h2>${t().nav.rooms}</h2>
+            <p>${state.lang === 'km' ? 'គ្រប់គ្រងបន្ទប់ តម្លៃ និងស្ថានភាពបន្ទប់' : 'Manage rooms, pricing, room types & live status'}</p>
+          </div>
+          ${['admin', 'manager'].includes(state.user?.role) ? `<button class="btn btn-primary" onclick="openRoomModal()">+ ${state.lang === 'km' ? 'បន្ថែមបន្ទប់' : 'Add Room'}</button>` : ''}
+        </div>
+        <div class="tabs" style="margin-bottom:18px">
+          <button class="tab-btn ${state.roomTab === 'rooms' ? 'active' : ''}" onclick="state.roomTab='rooms';render()">Rooms (${rooms.length})</button>
+          <button class="tab-btn ${state.roomTab === 'types' ? 'active' : ''}" onclick="state.roomTab='types';render()">Room Types (${types.length})</button>
+        </div>
+        ${state.roomTab === 'rooms' ? `
+          <div class="grid g-4">
+            ${rooms.map((r) => `
+              <div class="card room-card">
+                <div class="room-banner st-${r.status}">
+                  <div style="display:flex;justify-content:space-between;align-items:center">
+                    <span style="font-size:11px;font-weight:700;opacity:.9">FLOOR ${r.floor}</span>
+                    <span style="background:rgba(255,255,255,.22);padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700">${t().status[r.status]}</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:flex-end">
+                    <div class="room-num">#${esc(r.room_number)}</div>
+                    <div style="font-size:18px;font-weight:800">${usd(r.effective_price_usd)}<span style="font-size:11px;font-weight:500;opacity:.85">/nt</span></div>
+                  </div>
+                </div>
+                <div class="room-body">
+                  <div>
+                    <div style="font-weight:700;font-size:14px">${esc(state.lang === 'km' ? r.room_type_km : r.room_type_en)}</div>
+                    <div style="font-size:12px;color:var(--text-muted)">👥 Max ${r.max_guests} guests ${r.notes ? '• ' + esc(r.notes) : ''}</div>
+                  </div>
+                  <select class="select" style="padding:7px 10px;font-size:12.5px" onchange="changeRoomStatus(${r.id}, this.value)">
+                    ${['available','occupied','reserved','cleaning','maintenance'].map((st) => `<option value="${st}" ${r.status === st ? 'selected' : ''}>${t().status[st]}</option>`).join('')}
+                  </select>
+                </div>
+              </div>`).join('')}
+          </div>` : `
+          <div class="grid g-3">
+            ${types.map((rt) => `
+              <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;justify-content:space-between;align-items:start">
+                  <div><h3 style="font-size:17px;font-weight:800">${esc(state.lang === 'km' ? rt.name_km : rt.name_en)}</h3><div style="font-size:12px;color:var(--text-muted)">${esc(state.lang === 'km' ? rt.name_en : rt.name_km)}</div></div>
+                  <strong style="font-size:18px;color:#d97706">${usd(rt.base_price_usd)}</strong>
+                </div>
+                <p style="font-size:13px;color:var(--text-muted)">${esc(state.lang === 'km' ? rt.description_km : rt.description_en)}</p>
+                <div style="display:flex;flex-wrap:wrap;gap:6px">${(rt.amenities || []).map((a) => `<span class="badge b-checked_out">${esc(a)}</span>`).join('')}</div>
+                <div style="font-size:12px;color:var(--text-muted);padding-top:8px;border-top:1px solid var(--border)">Max ${rt.max_guests} guests • ${rt.room_count} rooms</div>
+              </div>`).join('')}
+          </div>`}`;
+    }
+
+    async function changeRoomStatus(id, status) {
+      await api(`/api/rooms/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
+      toast('Room status updated');
+      await loadPageData(); render();
+    }
+
+    function openRoomModal() {
+      const types = state.data.roomTypes || [];
+      renderModal(state.lang === 'km' ? 'បន្ថែមបន្ទប់ថ្មី' : 'Add New Room', `
+        <form onsubmit="submitRoom(event)" style="display:flex;flex-direction:column;gap:12px">
+          <div class="grid g-2">
+            <div><label class="label">Room Number</label><input class="input" name="room_number" required placeholder="401"/></div>
+            <div><label class="label">Floor</label><input class="input" type="number" name="floor" required value="1"/></div>
+          </div>
+          <div class="grid g-2">
+            <div><label class="label">Room Type</label><select class="select" name="room_type_id">${types.map((rt) => `<option value="${rt.id}">${esc(rt.name_en)} (${usd(rt.base_price_usd)})</option>`).join('')}</select></div>
+            <div><label class="label">Custom Price (USD)</label><input class="input" type="number" step="0.01" name="price_usd" placeholder="Optional"/></div>
+          </div>
+          <div><label class="label">Notes</label><input class="input" name="notes" placeholder="Sea view / corner"/></div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Room</button>
+          </div>
+        </form>`);
+    }
+
+    async function submitRoom(e) {
+      e.preventDefault();
+      try {
+        await api('/api/rooms', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())) });
+        closeModal(); toast('Room created!'); await loadPageData(); render();
+      } catch (err) { toast(err.message, false); }
+    }
+
+    function viewBookings() {
+      const bookings = state.data.bookings || [];
+      let content = '';
+      if (state.bookingView === 'list') {
+        content = `
+          <div class="card table-wrap">
+            <table>
+              <thead><tr><th>Code</th><th>Guest</th><th>Room</th><th>Dates</th><th>Total</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead>
+              <tbody>
+                ${bookings.map((b) => `
+                  <tr>
+                    <td style="font-family:monospace;font-weight:700;color:#d97706">${esc(b.booking_code)}</td>
+                    <td><strong>${esc(b.guest_name)}</strong><div style="font-size:11.5px;color:var(--text-muted)">${esc(b.guest_phone)}</div></td>
+                    <td><strong>#${esc(b.room_number)}</strong></td>
+                    <td style="font-size:12.5px">${b.check_in_date} → ${b.check_out_date}<div style="font-size:11px;color:var(--text-muted)">${b.total_nights} nights</div></td>
+                    <td><strong>${usd(b.invoice_total_usd || b.nightly_rate_usd * b.total_nights)}</strong></td>
+                    <td>${badge(b.status)}</td>
+                    <td style="text-align:right;white-space:nowrap">
+                      ${['pending','confirmed'].includes(b.status) ? `<button class="btn btn-emerald btn-sm" onclick="bkAct(${b.id},'check-in')">Check-in</button>` : ''}
+                      ${b.status === 'checked_in' ? `<button class="btn btn-sky btn-sm" onclick="openAddSvcModal(${b.id},'${esc(b.booking_code)}')">+ Service</button> <button class="btn btn-secondary btn-sm" onclick="bkAct(${b.id},'check-out')">Check-out</button>` : ''}
+                      ${['pending','confirmed'].includes(b.status) ? `<button class="btn btn-rose btn-sm" onclick="bkAct(${b.id},'cancel')">Cancel</button>` : ''}
+                    </td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      } else {
+        const y = state.calMonth.getFullYear(), m = state.calMonth.getMonth();
+        const first = new Date(y, m, 1).getDay();
+        const days = new Date(y, m + 1, 0).getDate();
+        const todayIso = new Date().toISOString().slice(0, 10);
+        let cells = '';
+        for (let i = 0; i < first; i++) cells += `<div></div>`;
+        for (let d = 1; d <= days; d++) {
+          const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const list = bookings.filter((b) => b.status !== 'cancelled' && b.check_in_date <= iso && b.check_out_date > iso);
+          cells += `<div class="cal-cell ${iso === todayIso ? 'today' : ''}"><strong>${d}</strong>${list.slice(0,3).map((b) => `<div class="cal-pill">#${b.room_number} ${esc(b.guest_name.split(' ')[0])}</div>`).join('')}</div>`;
+        }
+        content = `
+          <div class="card" style="padding:20px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+              <h3 style="font-size:17px;font-weight:800">${state.calMonth.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</h3>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-secondary btn-sm" onclick="state.calMonth=new Date(${y},${m-1},1);render()">←</button>
+                <button class="btn btn-secondary btn-sm" onclick="state.calMonth=new Date(${y},${m+1},1);render()">→</button>
+              </div>
+            </div>
+            <div class="cal-grid" style="margin-bottom:8px;text-align:center;font-size:11px;font-weight:700;color:var(--text-muted)"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
+            <div class="cal-grid">${cells}</div>
+          </div>`;
+      }
+      return `
+        <div class="page-head">
+          <div><h2>${t().nav.bookings}</h2><p>${state.lang === 'km' ? 'ប្រតិទិនកក់បន្ទប់ និងការពារការកក់ជាន់គ្នា' : 'Double-booking protected reservations & calendar'}</p></div>
+          <button class="btn btn-primary" onclick="openBookingModal()">+ ${state.lang === 'km' ? 'បង្កើតការកក់ថ្មី' : 'New Booking'}</button>
+        </div>
+        <div class="tabs" style="margin-bottom:18px">
+          <button class="tab-btn ${state.bookingView === 'list' ? 'active' : ''}" onclick="state.bookingView='list';render()">📋 List</button>
+          <button class="tab-btn ${state.bookingView === 'calendar' ? 'active' : ''}" onclick="state.bookingView='calendar';render()">📅 ${state.lang === 'km' ? 'ប្រតិទិន' : 'Calendar'}</button>
+        </div>
+        ${content}`;
+    }
+
+    async function bkAct(id, act) {
+      try {
+        await api(`/api/bookings/${id}/${act}`, { method: 'POST' });
+        toast(`Booking ${act} successful!`);
+        await loadPageData(); render();
+      } catch (e) { toast(e.message, false); }
+    }
+
+    async function openBookingModal() {
+      const today = new Date().toISOString().slice(0, 10);
+      const tmr = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+      const guests = state.data.guests || [];
+      const avail = (await api(`/api/rooms/available?check_in_date=${today}&check_out_date=${tmr}`)).rooms;
+      renderModal(state.lang === 'km' ? 'បង្កើតការកក់ថ្មី' : 'New Reservation', `
+        <form onsubmit="submitBooking(event)" style="display:flex;flex-direction:column;gap:12px">
+          <div><label class="label">Guest</label><select class="select" name="guest_id" required>${guests.map((g) => `<option value="${g.id}">${esc(g.full_name)} (${esc(g.phone)})</option>`).join('')}</select></div>
+          <div class="grid g-2">
+            <div><label class="label">Check-in</label><input class="input" type="date" id="bk-ci" name="check_in_date" value="${today}" required onchange="refreshAvailRooms()"/></div>
+            <div><label class="label">Check-out</label><input class="input" type="date" id="bk-co" name="check_out_date" value="${tmr}" required onchange="refreshAvailRooms()"/></div>
+          </div>
+          <div><label class="label">Available Room</label><select class="select" id="bk-room" name="room_id" required>${avail.map((r) => `<option value="${r.id}">#${r.room_number} — ${esc(r.room_type_en)} (${usd(r.effective_price_usd)}/nt)</option>`).join('')}</select></div>
+          <div class="grid g-2">
+            <div><label class="label">Adults</label><input class="input" type="number" min="1" name="adults" value="1"/></div>
+            <div><label class="label">Children</label><input class="input" type="number" min="0" name="children" value="0"/></div>
+          </div>
+          <div><label class="label">Special Requests</label><input class="input" name="special_requests" placeholder="Late check-in, extra pillow..."/></div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Confirm Booking</button>
+          </div>
+        </form>`);
+    }
+
+    async function refreshAvailRooms() {
+      const ci = document.getElementById('bk-ci').value;
+      const co = document.getElementById('bk-co').value;
+      const sel = document.getElementById('bk-room');
+      if (!ci || !co || co <= ci) { sel.innerHTML = `<option value="">Invalid dates</option>`; return; }
+      const avail = (await api(`/api/rooms/available?check_in_date=${ci}&check_out_date=${co}`)).rooms;
+      sel.innerHTML = avail.length ? avail.map((r) => `<option value="${r.id}">#${r.room_number} — ${esc(r.room_type_en)} (${usd(r.effective_price_usd)}/nt)</option>`).join('') : `<option value="">No rooms available</option>`;
+    }
+
+    async function submitBooking(e) {
+      e.preventDefault();
+      try {
+        await api('/api/bookings', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())) });
+        closeModal(); toast('Reservation created!'); await loadPageData(); render();
+      } catch (err) { toast(err.message, false); }
+    }
+
+    function openAddSvcModal(bkId, code) {
+      const svcs = state.data.services || [];
+      renderModal(`Add Extra Service — ${code}`, `
+        <form onsubmit="submitAddSvc(event,${bkId})" style="display:flex;flex-direction:column;gap:12px">
+          <div><label class="label">Service</label><select class="select" name="service_id">${svcs.map((s) => `<option value="${s.id}">${esc(state.lang === 'km' ? s.name_km : s.name_en)} (${usd(s.price_usd)})</option>`).join('')}</select></div>
+          <div><label class="label">Quantity</label><input class="input" type="number" min="1" name="quantity" value="1" required/></div>
+          <div><label class="label">Notes</label><input class="input" name="notes"/></div>
+          <div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Add to Invoice</button></div>
+        </form>`);
+    }
+    async function submitAddSvc(e, bkId) {
+      e.preventDefault();
+      try {
+        await api(`/api/bookings/${bkId}/services`, { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())) });
+        closeModal(); toast('Service added to invoice!'); await loadPageData(); render();
+      } catch (err) { toast(err.message, false); }
+    }
+
+    function viewGuests() {
+      const guests = state.data.guests || [];
+      return `
+        <div class="page-head">
+          <div><h2>${t().nav.guests}</h2><p>${state.lang === 'km' ? 'ព័ត៌មានភ្ញៀវ និងប្រវត្តិស្នាក់នៅ' : 'Guest directory & stay history'}</p></div>
+          <button class="btn btn-primary" onclick="openGuestModal()">+ Add Guest</button>
+        </div>
+        <div class="grid g-3">
+          ${guests.map((g) => `
+            <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div style="display:flex;gap:12px;align-items:center">
+                  <div class="avatar" style="background:linear-gradient(135deg,#f59e0b,#ea580c)">${esc(g.full_name[0])}</div>
+                  <div><strong>${esc(g.full_name)}</strong><div style="font-size:11.5px;color:var(--text-muted)">${g.total_stays} stays • ${esc(g.nationality)}</div></div>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="viewGuestHistory(${g.id})">History</button>
+              </div>
+              <div style="font-size:12.5px;color:var(--text-muted)">📞 ${esc(g.phone)}<br/>✉️ ${esc(g.email || '—')} • 🪪 ${esc(g.id_number || '—')}</div>
+            </div>`).join('')}
+        </div>`;
+    }
+
+    function openGuestModal() {
+      renderModal('Add New Guest', `
+        <form onsubmit="submitGuest(event)" style="display:flex;flex-direction:column;gap:12px">
+          <div class="grid g-2">
+            <div><label class="label">Full Name</label><input class="input" name="full_name" required/></div>
+            <div><label class="label">Phone</label><input class="input" name="phone" required/></div>
+          </div>
+          <div class="grid g-2">
+            <div><label class="label">Email</label><input class="input" type="email" name="email"/></div>
+            <div><label class="label">Nationality</label><input class="input" name="nationality" value="Cambodian"/></div>
+          </div>
+          <div class="grid g-2">
+            <div><label class="label">ID Type</label><select class="select" name="id_type"><option value="national_id">National ID</option><option value="passport">Passport</option></select></div>
+            <div><label class="label">ID Number</label><input class="input" name="id_number"/></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div>
+        </form>`);
+    }
+    async function submitGuest(e) {
+      e.preventDefault();
+      try {
+        await api('/api/guests', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())) });
+        closeModal(); toast('Guest added!'); await loadPageData(); render();
+      } catch (err) { toast(err.message, false); }
+    }
+    async function viewGuestHistory(id) {
+      const res = await api(`/api/guests/${id}`);
+      renderModal(`Stay History — ${esc(res.guest.full_name)}`, res.stays.length ? res.stays.map((s) => `
+        <div style="padding:12px;border-radius:12px;border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+          <div><strong>Room #${s.room_number}</strong> (${esc(s.booking_code)})<div style="font-size:12px;color:var(--text-muted)">${s.check_in_date} → ${s.check_out_date}</div></div>
+          <div style="display:flex;align-items:center;gap:8px"><strong>${usd(s.total_usd || 0)}</strong>${badge(s.status)}</div>
+        </div>`).join('') : '<p style="color:var(--text-muted)">No stays yet.</p>', true);
+    }
+
+    function viewInvoices() {
+      const list = state.data.invoices || [];
+      return `
+        <div class="page-head">
+          <div><h2>${t().nav.invoices}</h2><p>${state.lang === 'km' ? 'វិក្កយបត្រ USD/KHR និងបោះពុម្ព' : 'Multi-currency USD & KHR billing with printable receipts'}</p></div>
+        </div>
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>Invoice</th><th>Guest</th><th>Room</th><th style="text-align:right">Total (USD / KHR)</th><th style="text-align:right">Paid</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead>
+            <tbody>
+              ${list.map((i) => `
+                <tr>
+                  <td><strong style="font-family:monospace;color:#d97706">${esc(i.invoice_number)}</strong></td>
+                  <td><strong>${esc(i.guest_name)}</strong></td>
+                  <td>#${esc(i.room_number)}</td>
+                  <td style="text-align:right"><strong>${usd(i.total_usd)}</strong><div style="font-size:11px;color:var(--text-muted)">${khr(i.total_khr)}</div></td>
+                  <td style="text-align:right;color:#059669;font-weight:700">${usd(i.paid_usd)}</td>
+                  <td>${badge(i.status)}</td>
+                  <td style="text-align:right;white-space:nowrap">
+                    ${i.status !== 'paid' && i.status !== 'void' ? `<button class="btn btn-emerald btn-sm" onclick="openPayModal(${i.id}, ${Math.max(0, i.total_usd - i.paid_usd).toFixed(2)}, ${i.exchange_rate})">💳 Pay</button>` : ''}
+                    <button class="btn btn-secondary btn-sm" onclick="openReceipt(${i.id})">🖨 Print</button>
+                  </td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    function openPayModal(id, dueUsd, rate) {
+      renderModal('Record Payment (USD / KHR)', `
+        <form onsubmit="submitPay(event,${id})" style="display:flex;flex-direction:column;gap:12px">
+          <div class="grid g-2">
+            <div><label class="label">Currency</label><select class="select" name="currency" id="pay-cur" onchange="document.getElementById('pay-amt').value = this.value==='KHR' ? Math.round(${dueUsd}*${rate}) : (${dueUsd}).toFixed(2)"><option value="USD">USD ($)</option><option value="KHR">KHR (៛)</option></select></div>
+            <div><label class="label">Amount</label><input class="input" type="number" step="0.01" name="amount" id="pay-amt" value="${dueUsd}" required/></div>
+          </div>
+          <div class="grid g-2">
+            <div><label class="label">Method</label><select class="select" name="payment_method"><option value="cash">Cash</option><option value="aba_khqr">ABA KHQR</option><option value="credit_card">Credit Card</option><option value="bank_transfer">Bank Transfer</option></select></div>
+            <div><label class="label">Reference #</label><input class="input" name="reference_number" placeholder="Optional"/></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Confirm Payment</button></div>
+        </form>`);
+    }
+    async function submitPay(e, id) {
+      e.preventDefault();
+      try {
+        await api(`/api/invoices/${id}/payments`, { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())) });
+        closeModal(); toast('Payment recorded!'); await loadPageData(); render();
+      } catch (err) { toast(err.message, false); }
+    }
+
+    async function openReceipt(id) {
+      const d = await api(`/api/invoices/${id}`);
+      const inv = d.invoice;
+      renderModal(`Invoice ${inv.invoice_number}`, `
+        <div style="font-size:13.5px">
+          <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:12px">
+            <div><strong style="font-size:18px">${esc(d.settings.hotel_name_en)}</strong><div style="color:#d97706;font-weight:600">${esc(d.settings.hotel_name_km)}</div><div style="font-size:11.5px;color:var(--text-muted)">${esc(d.settings.phone)} • ${esc(d.settings.email)}</div></div>
+            <div style="text-align:right"><strong>${esc(inv.guest_name)}</strong><div style="font-size:12px;color:var(--text-muted)">Room #${inv.room_number} (${inv.total_nights} nights)</div><div style="font-size:11.5px;color:var(--text-muted)">${inv.check_in_date} → ${inv.check_out_date}</div></div>
+          </div>
+          <table style="margin-bottom:12px">
+            <thead><tr><th>Description</th><th style="text-align:right">Amount</th></tr></thead>
+            <tbody>
+              <tr><td>Room #${inv.room_number} — ${esc(inv.room_type_en)} (${inv.total_nights} × ${usd(inv.nightly_rate_usd)})</td><td style="text-align:right"><strong>${usd(inv.subtotal_room_usd)}</strong></td></tr>
+              ${d.services.map((s) => `<tr><td>${esc(s.service_name_en)} × ${s.quantity}</td><td style="text-align:right"><strong>${usd(s.total_price_usd)}</strong></td></tr>`).join('')}
+            </tbody>
+          </table>
+          <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:4px">
+            <div style="display:flex;justify-content:space-between"><span>Tax (${inv.tax_rate}%)</span><span>${usd(inv.tax_amount_usd)}</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:800;margin-top:4px"><span>Total (USD)</span><span style="color:#d97706">${usd(inv.total_usd)}</span></div>
+            <div style="display:flex;justify-content:space-between;font-weight:700;color:var(--text-muted)"><span>Total (KHR @ ${Number(inv.exchange_rate).toLocaleString()})</span><span>${khr(inv.total_khr)}</span></div>
+            <div style="display:flex;justify-content:space-between;font-weight:700;color:#059669"><span>Paid</span><span>${usd(inv.paid_usd)}</span></div>
+          </div>
+          <p style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:18px">${esc(d.settings.receipt_footer_km)}</p>
+          <div class="no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+            <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+            <button class="btn btn-primary" onclick="window.print()">🖨 Print Receipt</button>
+          </div>
+        </div>`, true);
+    }
+
+    function viewServices() {
+      const svcs = state.data.services || [];
+      return `
+        <div class="page-head">
+          <div><h2>${t().nav.services}</h2><p>${state.lang === 'km' ? 'អាហារ ភេសជ្ជៈ បោកអ៊ុត ម៉ាស្សា ដឹកជញ្ជូន' : 'Extra hotel services catalog'}</p></div>
+        </div>
+        <div class="grid g-3">
+          ${svcs.map((s) => `
+            <div class="card" style="padding:18px;display:flex;justify-content:space-between;align-items:start;gap:12px">
+              <div><strong style="font-size:15px">${esc(state.lang === 'km' ? s.name_km : s.name_en)}</strong><div style="font-size:12px;color:var(--text-muted);text-transform:capitalize">${esc(s.category)} • ${esc(s.description || '')}</div></div>
+              <strong style="font-size:17px;color:#d97706">${usd(s.price_usd)}</strong>
+            </div>`).join('')}
+        </div>`;
+    }
+
+    function viewHousekeeping() {
+      const tasks = state.data.tasks || [];
+      return `
+        <div class="page-head">
+          <div><h2>${t().nav.housekeeping}</h2><p>${state.lang === 'km' ? 'ការងារសម្អាត និងជួសជុលបន្ទប់' : 'Cleaning schedules & maintenance tasks'}</p></div>
+          <button class="btn btn-primary" onclick="openHkModal()">+ New Task</button>
+        </div>
+        <div class="grid g-3">
+          ${tasks.map((tk) => `
+            <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;justify-content:space-between;align-items:start">
+                <div><strong style="font-size:17px">Room #${esc(tk.room_number)}</strong><div style="font-size:12px;color:var(--text-muted);text-transform:capitalize">${esc(tk.task_type)} • ${tk.scheduled_date}</div></div>
+                <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">${badge(tk.status)}${badge(tk.priority, tk.priority.toUpperCase())}</div>
+              </div>
+              <p style="font-size:13px;color:var(--text-muted)">${esc(tk.description)}</p>
+              <div style="display:flex;gap:8px;padding-top:8px;border-top:1px solid var(--border)">
+                ${tk.status === 'pending' ? `<button class="btn btn-sky btn-sm" onclick="hkStatus(${tk.id},'in_progress')">Start</button>` : ''}
+                ${tk.status !== 'completed' ? `<button class="btn btn-emerald btn-sm" onclick="hkStatus(${tk.id},'completed')">Mark Done</button>` : ''}
+              </div>
+            </div>`).join('')}
+        </div>`;
+    }
+    async function hkStatus(id, status) {
+      await api(`/api/housekeeping/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
+      toast('Task updated!'); await loadPageData(); render();
+    }
+    function openHkModal() {
+      const rooms = state.data.rooms || [];
+      renderModal('Create Housekeeping Task', `
+        <form onsubmit="submitHk(event)" style="display:flex;flex-direction:column;gap:12px">
+          <div><label class="label">Room</label><select class="select" name="room_id">${rooms.map((r) => `<option value="${r.id}">#${r.room_number}</option>`).join('')}</select></div>
+          <div class="grid g-2">
+            <div><label class="label">Type</label><select class="select" name="task_type"><option value="cleaning">Cleaning</option><option value="maintenance">Maintenance</option><option value="inspection">Inspection</option></select></div>
+            <div><label class="label">Priority</label><select class="select" name="priority"><option value="medium">Medium</option><option value="high">High</option><option value="urgent">Urgent</option></select></div>
+          </div>
+          <div><label class="label">Description</label><input class="input" name="description" required/></div>
+          <div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div>
+        </form>`);
+    }
+    async function submitHk(e) {
+      e.preventDefault();
+      await api('/api/housekeeping', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())) });
+      closeModal(); toast('Task created!'); await loadPageData(); render();
+    }
+
+    function viewStaff() {
+      const users = state.data.users || [];
+      return `
+        <div class="page-head">
+          <div><h2>${t().nav.staff}</h2><p>${state.lang === 'km' ? 'គ្រប់គ្រងគណនីបុគ្គលិក' : 'Manage staff accounts & roles'}</p></div>
+          ${state.user?.role === 'admin' ? `<button class="btn btn-primary" onclick="openStaffModal()">+ Add Staff</button>` : ''}
+        </div>
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th></tr></thead>
+            <tbody>${users.map((u) => `<tr><td><strong>${esc(u.full_name)}</strong></td><td><code>${esc(u.username)}</code></td><td>${esc(u.email)}</td><td><span class="badge b-reserved">${esc(u.role)}</span></td><td>${badge(u.is_active ? 'available' : 'occupied', u.is_active ? 'Active' : 'Disabled')}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>`;
+    }
+    function openStaffModal() {
+      renderModal('Add Staff Account', `
+        <form onsubmit="submitStaff(event)" style="display:flex;flex-direction:column;gap:12px">
+          <div><label class="label">Full Name</label><input class="input" name="full_name" required/></div>
+          <div class="grid g-2">
+            <div><label class="label">Username</label><input class="input" name="username" required/></div>
+            <div><label class="label">Role</label><select class="select" name="role"><option value="manager">Manager</option><option value="receptionist">Receptionist</option><option value="housekeeping">Housekeeping</option></select></div>
+          </div>
+          <div><label class="label">Email</label><input class="input" type="email" name="email" required/></div>
+          <div><label class="label">Password</label><input class="input" type="password" name="password" minlength="6" required/></div>
+          <div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Create</button></div>
+        </form>`);
+    }
+    async function submitStaff(e) {
+      e.preventDefault();
+      try {
+        await api('/api/users', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())) });
+        closeModal(); toast('Staff created!'); await loadPageData(); render();
+      } catch (err) { toast(err.message, false); }
+    }
+
+    function viewReports() {
+      const rep = state.data.report || { bookingSummary: {}, topRoomTypes: [], revenueRows: [] };
+      const sum = rep.bookingSummary || {};
+      return `
+        <div class="page-head">
+          <div><h2>${t().nav.reports}</h2><p>${state.lang === 'km' ? 'របាយការណ៍ប្រចាំថ្ងៃ/ខែ និង Export CSV' : 'Revenue analytics & CSV export'}</p></div>
+          <button class="btn btn-primary" onclick="exportCsv()">⬇ Export CSV</button>
+        </div>
+        <div class="grid g-3" style="margin-bottom:18px">
+          <div class="card" style="padding:20px"><div class="stat-title">Total Bookings</div><div class="stat-val">${sum.total_bookings || 0}</div></div>
+          <div class="card" style="padding:20px"><div class="stat-title">Completed Stays</div><div class="stat-val" style="color:#10b981">${sum.completed_stays || 0}</div></div>
+          <div class="card" style="padding:20px"><div class="stat-title">Nights Sold</div><div class="stat-val" style="color:#6366f1">${sum.total_nights_sold || 0}</div></div>
+        </div>
+        <div class="card" style="padding:22px;margin-bottom:18px">
+          <h3 style="font-size:15.5px;font-weight:800;margin-bottom:14px">Top Performing Room Types</h3>
+          ${(rep.topRoomTypes || []).map((rt) => `
+            <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)">
+              <div><strong>${esc(state.lang === 'km' ? rt.name_km : rt.name_en)}</strong><div style="font-size:12px;color:var(--text-muted)">${rt.bookings_count} bookings</div></div>
+              <strong style="color:#d97706">${usd(rt.room_revenue_usd)}</strong>
+            </div>`).join('')}
+        </div>`;
+    }
+    async function exportCsv() {
+      const s = state.data.repStart, e = state.data.repEnd;
+      const res = await fetch(`/api/reports/export?start_date=${s}&end_date=${e}`, { headers: { Authorization: `Bearer ${state.token}` } });
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `hotel-report-${s}-to-${e}.csv`; a.click();
+      URL.revokeObjectURL(url);
+      toast('CSV downloaded!');
+    }
+
+    function viewSettings() {
+      const s = state.data.settings || {};
+      return `
+        <div class="page-head"><div><h2>${t().nav.settings}</h2><p>${state.lang === 'km' ? 'ព័ត៌មានសណ្ឋាគារ ពន្ធ និងអត្រាប្តូរប្រាក់' : 'Hotel profile, VAT tax & USD↔KHR rate'}</p></div></div>
+        <form class="card" style="padding:24px;max-width:720px;display:flex;flex-direction:column;gap:14px" onsubmit="submitSettings(event)">
+          <div class="grid g-2">
+            <div><label class="label">Hotel Name (EN)</label><input class="input" name="hotel_name_en" value="${esc(s.hotel_name_en)}"/></div>
+            <div><label class="label">ឈ្មោះសណ្ឋាគារ (ខ្មែរ)</label><input class="input" name="hotel_name_km" value="${esc(s.hotel_name_km)}"/></div>
+          </div>
+          <div class="grid g-2">
+            <div><label class="label">Phone</label><input class="input" name="phone" value="${esc(s.phone)}"/></div>
+            <div><label class="label">Email</label><input class="input" name="email" value="${esc(s.email)}"/></div>
+          </div>
+          <div class="grid g-2">
+            <div><label class="label">Tax Rate (VAT %)</label><input class="input" type="number" step="0.01" name="tax_rate" value="${s.tax_rate}"/></div>
+            <div><label class="label">Exchange Rate (1 USD = ? KHR)</label><input class="input" type="number" name="usd_to_khr_rate" value="${s.usd_to_khr_rate}"/></div>
+          </div>
+          <div><label class="label">Receipt Footer (KM)</label><input class="input" name="receipt_footer_km" value="${esc(s.receipt_footer_km)}"/></div>
+          <div style="display:flex;justify-content:flex-end"><button type="submit" class="btn btn-primary">Save Settings</button></div>
+        </form>`;
+    }
+    async function submitSettings(e) {
+      e.preventDefault();
+      await api('/api/settings', { method: 'PUT', body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())) });
+      toast('Settings saved!');
+    }
+
+    function viewProfile() {
+      const u = state.user || {};
+      return `
+        <div class="page-head"><div><h2>${t().nav.profile}</h2></div></div>
+        <div class="card" style="padding:22px;max-width:520px;margin-bottom:18px;display:flex;align-items:center;gap:14px">
+          <div class="avatar" style="width:54px;height:54px;font-size:22px">${esc((u.full_name || 'U')[0])}</div>
+          <div><strong style="font-size:18px">${esc(u.full_name)}</strong><div style="font-size:13px;color:var(--text-muted)">${esc(u.email)} • @${esc(u.username)}</div><span class="badge b-reserved" style="margin-top:4px">${esc(u.role)}</span></div>
+        </div>
+        <form class="card" style="padding:22px;max-width:520px;display:flex;flex-direction:column;gap:12px" onsubmit="submitChangePw(event)">
+          <h3 style="font-size:15.5px;font-weight:800">Change Password</h3>
+          <div><label class="label">Current Password</label><input class="input" type="password" name="current_password" required/></div>
+          <div><label class="label">New Password</label><input class="input" type="password" name="new_password" minlength="6" required/></div>
+          <div style="display:flex;justify-content:flex-end"><button type="submit" class="btn btn-primary">Update Password</button></div>
+        </form>`;
+    }
+    async function submitChangePw(e) {
+      e.preventDefault();
+      try {
+        await api('/api/auth/change-password', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())) });
+        e.target.reset(); toast('Password updated!');
+      } catch (err) { toast(err.message, false); }
+    }
+
+    // -----------------------------------------------------------------------
+    // Main Render
+    // -----------------------------------------------------------------------
+    function render() {
+      const root = document.getElementById('app');
+      if (!state.token || !state.user) {
+        root.innerHTML = viewLogin();
+        return;
+      }
+
+      const items = [
+        ['dashboard', '📊', t().nav.dashboard],
+        ['new_rental', '🧑‍🤝‍🧑', t().nav.new_rental],
+        ['rooms', '🛏️', t().nav.rooms],
+        ['bookings', '📅', t().nav.bookings],
+        ['guests', '👥', t().nav.guests],
+        ['invoices', '🧾', t().nav.invoices],
+        ['services', '🍽️', t().nav.services],
+        ['housekeeping', '🧹', t().nav.housekeeping],
+        ['staff', '🧑‍💼', t().nav.staff],
+        ['reports', '📈', t().nav.reports],
+        ['settings', '⚙️', t().nav.settings],
+      ];
+
+      const views = {
+        dashboard: viewDashboard, new_rental: viewNewRental, rooms: viewRooms, bookings: viewBookings,
+        guests: viewGuests, invoices: viewInvoices, services: viewServices,
+        housekeeping: viewHousekeeping, staff: viewStaff, reports: viewReports,
+        settings: viewSettings, profile: viewProfile,
+      };
+
+      root.innerHTML = `
+        <div class="app-shell">
+          <div class="sidebar-overlay ${state.sidebarOpen ? 'open' : ''}" onclick="state.sidebarOpen=false;render()"></div>
+          <aside class="sidebar ${state.sidebarOpen ? 'open' : ''}">
+            <div class="sidebar-brand">
+              <div class="brand-logo">🏨</div>
+              <div class="brand-text"><h1>${t().brand}</h1><p>${t().brandSub}</p></div>
+            </div>
+            <nav class="sidebar-nav">
+              ${items.map(([id, ico, lbl]) => `
+                <button class="nav-btn ${state.page === id ? 'active' : ''}" onclick="go('${id}')">
+                  <span class="nav-ico">${ico}</span><span>${lbl}</span>
+                </button>`).join('')}
+            </nav>
+            <div class="sidebar-footer">
+              <button class="user-pill" onclick="go('profile')">
+                <div class="avatar">${esc((state.user.full_name || 'U')[0])}</div>
+                <div style="min-width:0;flex:1">
+                  <div style="font-size:13px;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(state.user.full_name)}</div>
+                  <div style="font-size:11px;color:#94a3b8;text-transform:capitalize">${esc(state.user.role)}</div>
+                </div>
+              </button>
+              <button class="logout-btn" onclick="logoutLocal()">🚪 ${t().nav.logout}</button>
+            </div>
+          </aside>
+
+          <div class="main-col">
+            <header class="topbar">
+              <div class="topbar-left">
+                <button class="mobile-menu-btn" onclick="state.sidebarOpen=true;render()">☰</button>
+                <span style="font-size:12.5px;color:var(--text-muted);font-weight:500">
+                  🟢 ${new Date().toLocaleDateString(state.lang === 'km' ? 'km-KH' : 'en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+                </span>
+              </div>
+              <div class="topbar-right">
+                <button class="btn btn-secondary btn-sm" onclick="toggleLang()">🌐 ${state.lang === 'km' ? 'ខ្មែរ' : 'EN'}</button>
+                <button class="btn btn-secondary btn-sm" onclick="toggleTheme()">${state.dark ? '☀️ Light' : '🌙 Dark'}</button>
+              </div>
+            </header>
+            <main class="content">${(views[state.page] || viewDashboard)()}</main>
+          </div>
+        </div>`;
+    }
+
+    // Boot
+    (async () => {
+      await loadPageData();
+      render();
+    })();
+  </script>
+</body>
+</html>
