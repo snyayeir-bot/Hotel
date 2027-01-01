@@ -26,3 +26,9 @@ yarn-error.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# Local SQLite database
+preview/hotel.db*
+*.db
+*.db-shm
+*.db-wal
